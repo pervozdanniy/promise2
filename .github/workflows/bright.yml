@@ -140,4 +140,14 @@ jobs:
           echo "Project response:"
           jq . <<< "${project_response}" || echo "${project_response}"
 
+          # 4. List the project's discoveries (v2 API).
+          echo "GET ${BRIGHT_BASE_URL}/api/v2/projects/${BRIGHT_PROJECT_ID}/discoveries"
+          discoveries_response=$(curl -sS --fail-with-body \
+            -X GET "${BRIGHT_BASE_URL}/api/v2/projects/${BRIGHT_PROJECT_ID}/discoveries?limit=50" \
+            -H "Authorization: Api-Key ${BRIGHT_TOKEN}")
+
+          echo "Discoveries (total: $(jq -r '.total' <<< "${discoveries_response}")):"
+          jq -r '.items[] | [.id, (.status // "-"), .name] | @tsv' <<< "${discoveries_response}" \
+            || echo "${discoveries_response}"
+
           echo "✅ WIF token exchange succeeded for project ${BRIGHT_PROJECT_ID}."
